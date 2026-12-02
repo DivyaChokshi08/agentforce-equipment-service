@@ -1,0 +1,8 @@
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+node_modules/
+*.log
+.DS_Store
+authfile

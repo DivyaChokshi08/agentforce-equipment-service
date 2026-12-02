@@ -1,0 +1,4 @@
+# Never ignore tests - they are the point of this repo.
+package.xml
+**/jsconfig.json
+**/.eslintrc.json
