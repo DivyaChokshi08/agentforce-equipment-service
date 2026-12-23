@@ -239,3 +239,29 @@ system:
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+## Enterprise Integration Framework (Apex)
+
+A reusable asynchronous outbound integration pattern built around Queueable Apex, a Salesforce Named Credential, correlation IDs and centralized integration logging.
+
+### Design
+- `IntegrationGateway` validates relative endpoint paths and supported HTTP methods before enqueueing work.
+- `OutboundIntegrationJob` performs callouts asynchronously through the `Integration_API` Named Credential.
+- Transient HTTP responses (408, 429, 500, 502, 503, 504) and callout exceptions are retried with a bounded three-attempt policy.
+- `IntegrationLogService` writes structured outcomes to `Integration_Log__c`, including status, correlation ID and attempt number.
+- `OutboundIntegrationJobTest` uses `HttpCalloutMock` to exercise success and transient failure paths.
+
+### Configure before use
+The committed `Integration_API` Named Credential uses a deliberately non-routable placeholder endpoint. Before making a real callout, replace it with the approved API base URL and configure the correct authentication protocol/External Credential in the target org. Do not store tokens or secrets in Apex, source files or GitHub.
+
+Example:
+```apex
+Map<String, Object> payload = new Map<String, Object>{
+    'externalReference' => 'MACHINE-1001',
+    'eventType' => 'ServiceCompleted'
+};
+Id jobId = IntegrationGateway.submit('/v1/events', 'POST', payload);
+```
+
+### Production hardening considerations
+This is a portfolio starter, not a drop-in production integration. Before production use, add endpoint allow-listing per integration, payload classification/redaction, exponential backoff with delayed scheduling, idempotency keys and remote duplicate protection, dead-letter/replay operations, monitoring/alerting, and CRUD/FLS review for log visibility. The retry chain is intentionally bounded; a Queueable chain is not a durable message broker.
