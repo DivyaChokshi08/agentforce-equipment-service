@@ -265,3 +265,24 @@ Id jobId = IntegrationGateway.submit('/v1/events', 'POST', payload);
 
 ### Production hardening considerations
 This is a portfolio starter, not a drop-in production integration. Before production use, add endpoint allow-listing per integration, payload classification/redaction, exponential backoff with delayed scheduling, idempotency keys and remote duplicate protection, dead-letter/replay operations, monitoring/alerting, and CRUD/FLS review for log visibility. The retry chain is intentionally bounded; a Queueable chain is not a durable message broker.
+
+
+## Equipment Service Dashboard (LWC)
+
+A responsive Lightning Web Component dashboard for aftersales teams. It displays up to 100 machines visible to the current user, service health indicators, engine hours and warranty information.
+
+### Dashboard capabilities
+- Apex-backed machine list using user-mode SOQL.
+- Service health calculated by the existing `MachineServiceService` domain layer.
+- Search by serial number, model or customer.
+- Filter by overdue, due soon, on-track and unknown service status.
+- Summary metrics for machine count, overdue service, upcoming service and active warranty.
+- Refresh support and responsive layout for desktop and mobile.
+
+### Deploy and use
+Deploy the project metadata, assign the `Equipment Service Agent` permission set to the test user, then open Lightning App Builder. Add **Equipment Service Dashboard** to an App, Home or Record page and activate the page.
+
+The dashboard is read-only. It respects record sharing and object/field permissions; users only see records they are allowed to access. The current list is capped at 100 records.
+
+### Apex coverage
+`EquipmentDashboardControllerTest` covers the dashboard controller's machine mapping and service status fields. Run it with the rest of the Apex test suite before promoting the change.
