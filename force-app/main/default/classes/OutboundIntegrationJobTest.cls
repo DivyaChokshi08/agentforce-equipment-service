@@ -22,6 +22,23 @@ private class OutboundIntegrationJobTest {
     }
 
     @IsTest
+    static void gatewayRejectsUnsafeEndpointPaths() {
+        List<String> unsafePaths = new List<String>{
+            'https://example.com/api', '//example.com/api', '/api/../admin',
+            '/api?token=value', '/api#fragment', '/api\\admin'
+        };
+        for (String path : unsafePaths) {
+            Boolean rejected = false;
+            try {
+                IntegrationGateway.submit(path, 'POST', new Map<String, Object>());
+            } catch (IntegrationGateway.IntegrationException ex) {
+                rejected = true;
+            }
+            System.assertEquals(true, rejected, 'Unsafe path should be rejected: ' + path);
+        }
+    }
+
+    @IsTest
     static void successfulCalloutCreatesSuccessLog() {
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
         IntegrationRequest request = new IntegrationRequest('/services/test', 'POST',
@@ -35,14 +52,35 @@ private class OutboundIntegrationJobTest {
     }
 
     @IsTest
-    static void transientFailureIsRetriedAndBounded() {
+    static void transientFailureIsRecordedAsRetrying() {
         Test.setMock(HttpCalloutMock.class, new RetryMock());
         IntegrationRequest request = new IntegrationRequest('/services/test', 'POST',
             new Map<String, Object>{'externalKey' => 'TEST-002'});
         Test.startTest();
         System.enqueueJob(new OutboundIntegrationJob(request, 'corr-retry'));
         Test.stopTest();
-        List<Integration_Log__c> logs = [SELECT Outcome__c, Attempt__c FROM Integration_Log__c];
-        System.assert(!logs.isEmpty(), 'Retry attempts should be logged.');
+        Integration_Log__c logEntry = [
+            SELECT Outcome__c, Attempt__c FROM Integration_Log__c
+            WHERE Correlation_Id__c = 'corr-retry' LIMIT 1
+        ];
+        System.assertEquals('Retrying', logEntry.Outcome__c);
+        System.assertEquals(1, logEntry.Attempt__c);
+    }
+
+    @IsTest
+    static void finalTransientFailureIsMarkedFailedWithoutAnotherRetry() {
+        Test.setMock(HttpCalloutMock.class, new RetryMock());
+        IntegrationRequest request = new IntegrationRequest('/services/test', 'POST',
+            new Map<String, Object>{'externalKey' => 'TEST-003'});
+        request.attemptNumber = 2;
+        Test.startTest();
+        System.enqueueJob(new OutboundIntegrationJob(request, 'corr-final'));
+        Test.stopTest();
+        Integration_Log__c logEntry = [
+            SELECT Outcome__c, Attempt__c FROM Integration_Log__c
+            WHERE Correlation_Id__c = 'corr-final' LIMIT 1
+        ];
+        System.assertEquals('Failed', logEntry.Outcome__c);
+        System.assertEquals(3, logEntry.Attempt__c);
     }
 }
