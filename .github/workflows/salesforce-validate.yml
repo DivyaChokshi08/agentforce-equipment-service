@@ -1,0 +1,63 @@
+name: Salesforce org validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salesforce-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-deployment:
+    name: Validate deployment and run Apex tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: salesforce-validation
+    steps:
+      - name: Check out selected ref
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli@2
+
+      - name: Authenticate with Salesforce using JWT
+        shell: bash
+        env:
+          SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+          SF_USERNAME: ${{ secrets.SF_USERNAME }}
+          SF_JWT_KEY: ${{ secrets.SF_JWT_KEY }}
+          SF_INSTANCE_URL: ${{ vars.SF_INSTANCE_URL }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SF_CLIENT_ID" || -z "$SF_USERNAME" || -z "$SF_JWT_KEY" || -z "$SF_INSTANCE_URL" ]]; then
+            echo "Missing required salesforce-validation environment configuration." >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$SF_JWT_KEY" > "$RUNNER_TEMP/server.key"
+          sf org login jwt \
+            --client-id "$SF_CLIENT_ID" \
+            --jwt-key-file "$RUNNER_TEMP/server.key" \
+            --username "$SF_USERNAME" \
+            --instance-url "$SF_INSTANCE_URL" \
+            --alias ci \
+            --set-default
+          echo "Salesforce JWT authentication succeeded."
+
+      - name: Validate deployment and run local Apex tests
+        run: sf project deploy validate --target-org ci --test-level RunLocalTests --wait 60
+
+      - name: Remove temporary authentication material
+        if: always()
+        shell: bash
+        run: |
+          sf org logout --target-org ci --no-prompt >/dev/null 2>&1 || true
+          rm -f "$RUNNER_TEMP/server.key"

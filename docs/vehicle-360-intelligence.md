@@ -60,7 +60,8 @@ A real implementation would map the relevant Data Cloud unified profile / vehicl
 - Service and warranty thresholds driven by deployed Custom Metadata.
 - Missing values remaining unknown rather than producing false alerts.
 - Invalid vehicle reference handling.
-- Multiple requests in one invocation.\n- Inclusive threshold boundaries and accurate wording for overdue service / expired warranty.
+- Multiple requests in one invocation.
+- Inclusive threshold boundaries and accurate wording for overdue service / expired warranty.
 
 Run all local tests in a scratch or Developer Edition org before using this in an interview demo or promoting it.
 
