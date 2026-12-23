@@ -2,8 +2,8 @@
 
 An Agentforce agent that lets an equipment owner check a machine's service
 status and book it in for a service, in conversation. Built on Apex invocable
-actions with a service layer underneath, tested, and deployed through a scratch
-org pipeline on every push.
+actions with a service layer underneath and an Apex test suite. The repo
+documents how to deploy it to a Salesforce scratch org and run the tests.
 
 The point of this repo is not the domain. It is to show how I write agent
 actions so that the model cannot invent an answer, and what I test for when a
@@ -199,21 +199,14 @@ the three actions to attach.
 
 ---
 
-## CI
+## CI and test execution
 
-`.github/workflows/ci.yml` runs on every push and pull request to `main`:
-
-1. Install the Salesforce CLI
-2. Authenticate the Dev Hub from an `SFDX_AUTH_URL` secret
-3. Spin up a fresh scratch org
-4. Deploy the source
-5. Assign the permission set
-6. Run all local Apex tests with coverage
-7. Upload the results, and delete the scratch org even if the build failed
-
-To run it on your own fork, add a repository secret named `SFDX_AUTH_URL`
-containing the output of `sf org display --target-org <your devhub> --verbose
---json | jq -r '.result.sfdxAuthUrl'`.
+This repository does not currently include a GitHub Actions workflow. Run the
+Apex tests in a Salesforce scratch org using the commands in
+[Running it yourself](#running-it-yourself). The test command reports coverage
+and results locally. A future CI workflow will need a Dev Hub connection
+configured as a repository secret; do not commit an auth URL or other
+credentials to the repository.
 
 ---
 
