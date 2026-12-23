@@ -120,6 +120,10 @@ comment saying so.
 
 ---
 
+## Vehicle 360 intelligence
+
+The [Vehicle 360 intelligence accelerator](docs/vehicle-360-intelligence.md) demonstrates a metadata-driven Apex action for service-due and warranty insights. Its Custom Metadata rules are included as examples. A live Automotive Cloud / Data Cloud connection is not claimed; target-org data mapping and retrieval must be implemented and validated separately.
+
 ## Architecture
 
 ```
