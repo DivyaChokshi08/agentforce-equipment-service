@@ -47,15 +47,29 @@ jobs:
           for xml_file in xml_files:
               ET.parse(xml_file)
 
+          # Catch accidental literal backslash-n sequences in Apex source,
+          # which can be introduced by automated text edits and break compilation.
+          for apex_file in metadata_root.rglob("*.cls"):
+              source = apex_file.read_text(encoding="utf-8")
+              if "\\n" in source:
+                  raise SystemExit(f"Unexpected escaped newline in Apex source: {apex_file}")
+
           required_paths = [
               "force-app/main/default/classes/MachineServiceService.cls",
               "force-app/main/default/classes/MachineSelector.cls",
               "force-app/main/default/classes/BookServiceAction.cls",
+              "force-app/main/default/classes/EquipmentDashboardController.cls",
+              "force-app/main/default/classes/EquipmentDashboardControllerTest.cls",
+              "force-app/main/default/classes/VehicleIntelligenceAction.cls",
+              "force-app/main/default/classes/VehicleIntelligenceActionTest.cls",
+              "force-app/main/default/lwc/equipmentServiceDashboard/equipmentServiceDashboard.js",
+              "force-app/main/default/lwc/equipmentServiceDashboard/equipmentServiceDashboard.html",
+              ".github/workflows/salesforce-validate.yml",
           ]
           missing = [path for path in required_paths if not Path(path).is_file()]
           if missing:
               raise SystemExit("Missing expected portfolio source files: " + ", ".join(missing))
 
           print(f"Validated sfdx-project.json and {len(xml_files)} well-formed metadata XML files.")
-          print("Required dashboard and Vehicle 360 source files are present.")
+          print("Required Agentforce, dashboard, Vehicle 360 and CI files are present.")
           PY
