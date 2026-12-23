@@ -6,16 +6,22 @@ public with sharing class IntegrationGateway {
     private static final Set<String> ALLOWED_METHODS = new Set<String>{'GET','POST','PUT','PATCH','DELETE'};
 
     public static Id submit(String endpointPath, String httpMethod, Map<String, Object> payload) {
-        if (String.isBlank(endpointPath) || !endpointPath.startsWith('/')) {
-            throw new IntegrationException('Endpoint path must be a relative path beginning with /.');
+        if (String.isBlank(endpointPath) || !endpointPath.startsWith('/')
+            || endpointPath.startsWith('//') || endpointPath.contains('..')
+            || endpointPath.contains('://') || endpointPath.contains('?')
+            || endpointPath.contains('#') || endpointPath.contains(' ')
+            || endpointPath.contains('\\') || endpointPath.contains('\n')
+            || endpointPath.contains('\r') || endpointPath.contains('\t')) {
+            throw new IntegrationException(
+                'Provide a safe relative endpoint path beginning with one /. Query strings and fragments are not supported.'
+            );
         }
-        if (endpointPath.contains('..') || endpointPath.contains('://')) {
-            throw new IntegrationException('Absolute URLs and path traversal are not permitted.');
-        }
-        String method = String.isBlank(httpMethod) ? 'POST' : httpMethod.toUpperCase();
+
+        String method = String.isBlank(httpMethod) ? 'POST' : httpMethod.trim().toUpperCase();
         if (!ALLOWED_METHODS.contains(method)) {
             throw new IntegrationException('HTTP method is not supported.');
         }
+
         String correlationId = EncodingUtil.convertToHex(Crypto.generateAesKey(128));
         IntegrationRequest request = new IntegrationRequest(endpointPath, method, payload);
         return System.enqueueJob(new OutboundIntegrationJob(request, correlationId));

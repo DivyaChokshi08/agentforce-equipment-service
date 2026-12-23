@@ -41,8 +41,9 @@ public with sharing class OutboundIntegrationJob implements Queueable, Database.
                 shouldRetry = RETRYABLE_STATUS.contains(statusCode);
             }
         } catch (CalloutException ex) {
+            // Avoid persisting raw exception text, which can contain endpoint or configuration details.
             outcome = 'Failed';
-            safeMessage = 'Callout exception: ' + ex.getMessage();
+            safeMessage = 'Callout failed. Review the platform event/debug diagnostics using the correlation ID.';
             shouldRetry = true;
         }
 
