@@ -1,0 +1,73 @@
+name: Salesforce CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salesforce-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Deploy and run Apex tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli
+
+      - name: Check Dev Hub secret
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+        run: |
+          if [ -z "$SFDX_AUTH_URL" ]; then
+            echo '::error::Add the SFDX_AUTH_URL repository secret before running this workflow.'
+            exit 1
+          fi
+
+      - name: Authenticate Dev Hub
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+        run: |
+          printf '%s' "$SFDX_AUTH_URL" > "$RUNNER_TEMP/devhub-auth.txt"
+          sf org login sfdx-url --sfdx-url-file "$RUNNER_TEMP/devhub-auth.txt" --alias ci-devhub --set-default-dev-hub
+          rm -f "$RUNNER_TEMP/devhub-auth.txt"
+
+      - name: Create scratch org
+        run: sf org create scratch --definition-file config/project-scratch-def.json --alias ci-scratch --target-dev-hub ci-devhub --duration-days 1 --wait 10 --set-default
+
+      - name: Deploy source
+        run: sf project deploy start --target-org ci-scratch --wait 10
+
+      - name: Assign permission set
+        run: sf org assign permset --name Equipment_Service_Agent --target-org ci-scratch
+
+      - name: Run Apex tests
+        run: sf apex run test --target-org ci-scratch --test-level RunLocalTests --code-coverage --result-format junit --wait 10 --output-dir test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-test-results
+          path: test-results/
+          if-no-files-found: ignore
+
+      - name: Delete scratch org
+        if: always()
+        run: sf org delete scratch --target-org ci-scratch --no-prompt || true
