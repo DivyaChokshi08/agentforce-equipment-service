@@ -3,6 +3,10 @@
     <hasActivationRequired>false</hasActivationRequired>
     <label>Equipment Service Agent</label>
     <classAccesses>
+        <apexClass>EquipmentDashboardController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>BookServiceAction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -26,6 +30,11 @@
         <apexClass>ServiceSlotSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Machine__c.Serial_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Machine__c.Customer__c</field>
