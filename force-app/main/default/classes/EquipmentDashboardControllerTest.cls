@@ -13,7 +13,7 @@ private class EquipmentDashboardControllerTest {
         System.assertEquals(machine.Id, rows[0].id);
         System.assertEquals('DASH-TEST-001', rows[0].serialNumber);
         System.assertEquals('3CX Backhoe Loader', rows[0].model);
-        System.assertEquals(300, rows[0].hoursUntilNextService);
+        System.assertEquals(Decimal.valueOf('300.0'), rows[0].hoursUntilNextService);
         System.assertEquals(false, rows[0].serviceOverdue);
         System.assertEquals(false, rows[0].serviceDueSoon);
         System.assertEquals(true, rows[0].underWarranty);
