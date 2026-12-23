@@ -1,0 +1,101 @@
+<template>
+    <lightning-card title="Equipment Service Dashboard" icon-name="standard:product">
+        <div class="dashboard-shell">
+            <div class="intro-row">
+                <div>
+                    <p class="eyebrow">AFTERSALES OPERATIONS</p>
+                    <h1>Machine overview</h1>
+                    <p class="subheading">Monitor service health, usage and warranty at a glance.</p>
+                </div>
+                <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh machines"
+                    title="Refresh" onclick={handleRefresh} disabled={isLoading}></lightning-button-icon>
+            </div>
+
+            <template if:true={hasMachines}>
+                <div class="metrics">
+                    <article class="metric-card">
+                        <span class="metric-label">Machines</span>
+                        <strong>{totalCount}</strong>
+                        <span class="metric-foot">Visible records</span>
+                    </article>
+                    <article class="metric-card metric-warning">
+                        <span class="metric-label">Overdue</span>
+                        <strong>{overdueCount}</strong>
+                        <span class="metric-foot">Service attention</span>
+                    </article>
+                    <article class="metric-card metric-soon">
+                        <span class="metric-label">Due soon</span>
+                        <strong>{dueSoonCount}</strong>
+                        <span class="metric-foot">Within 50 engine hours</span>
+                    </article>
+                    <article class="metric-card">
+                        <span class="metric-label">In warranty</span>
+                        <strong>{warrantyCount}</strong>
+                        <span class="metric-foot">Active coverage</span>
+                    </article>
+                </div>
+
+                <div class="toolbar">
+                    <lightning-input type="search" variant="label-hidden" label="Search machines"
+                        placeholder="Search serial, model or customer..." value={searchTerm}
+                        onchange={handleSearch}></lightning-input>
+                    <lightning-combobox label="Service status" variant="label-hidden"
+                        value={statusFilter} options={statusOptions} onchange={handleStatusFilter}>
+                    </lightning-combobox>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="machine-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Machine</th>
+                                <th scope="col">Customer</th>
+                                <th scope="col">Engine hours</th>
+                                <th scope="col">Next service</th>
+                                <th scope="col">Warranty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={filteredMachines} for:item="machine">
+                                <tr key={machine.id}>
+                                    <td>
+                                        <div class="machine-name">{machine.serialNumber}</div>
+                                        <div class="muted">{machine.model}</div>
+                                    </td>
+                                    <td>{machine.customerName}</td>
+                                    <td>{machine.hoursRunLabel}</td>
+                                    <td><span class={machine.statusClass}>{machine.serviceLabel}</span></td>
+                                    <td>{machine.warrantyLabel}</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                    <template if:false={hasFilteredMachines}>
+                        <div class="empty-filter">No machines match your search or filter.</div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:true={isLoading}>
+                <div class="loading-state"><lightning-spinner alternative-text="Loading machines" size="medium"></lightning-spinner></div>
+            </template>
+            <template if:true={errorMessage}>
+                <div class="error-state" role="alert">
+                    <lightning-icon icon-name="utility:error" size="small" alternative-text="Error"></lightning-icon>
+                    <span>{errorMessage}</span>
+                </div>
+            </template>
+            <template if:false={hasMachines}>
+                <template if:false={isLoading}>
+                    <template if:false={errorMessage}>
+                        <div class="empty-state">
+                            <lightning-icon icon-name="standard:product" size="large" alternative-text="No machines"></lightning-icon>
+                            <h2>No machines found</h2>
+                            <p>Once machine records are available to you, they will appear here.</p>
+                        </div>
+                    </template>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
