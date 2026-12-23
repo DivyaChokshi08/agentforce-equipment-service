@@ -274,3 +274,7 @@ Id jobId = IntegrationGateway.submit('/v1/events', 'POST', payload);
 
 ### Production hardening considerations
 This is a portfolio starter, not a drop-in production integration. Before production use, add endpoint allow-listing per integration, payload classification/redaction, exponential backoff with delayed scheduling, idempotency keys and remote duplicate protection, dead-letter/replay operations, monitoring/alerting, and CRUD/FLS review for log visibility. The retry chain is intentionally bounded; a Queueable chain is not a durable message broker.
+
+## Vehicle 360 Intelligence Accelerator
+
+See [`docs/vehicle-360-intelligence.md`](docs/vehicle-360-intelligence.md) for the Automotive Cloud-style, metadata-driven vehicle insight pattern, Agentforce action contract, Data Cloud integration boundary and setup notes.
