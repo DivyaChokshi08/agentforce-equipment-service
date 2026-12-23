@@ -1,9 +1,10 @@
 # Agentforce: Equipment Service Agent
 
-An Agentforce agent that lets an equipment owner check a machine's service
-status and book it in for a service, in conversation. Built on Apex invocable
-actions with a service layer underneath, tested, and deployed through a scratch
-org pipeline on every push.
+An Agentforce equipment service portfolio project demonstrating Apex invocable
+actions, a reusable service layer, a Lightning Web Component dashboard, an
+asynchronous integration pattern, and metadata-driven vehicle insights. GitHub
+Actions performs source-level sanity checks; org deployment and Apex test
+execution require a separately authenticated Salesforce org.
 
 The point of this repo is not the domain. It is to show how I write agent
 actions so that the model cannot invent an answer, and what I test for when a
@@ -201,19 +202,27 @@ the three actions to attach.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+`.github/workflows/ci.yml` runs on pushes and pull requests targeting `main`.
+It performs **source-level sanity checks** without requiring Salesforce
+credentials:
 
-1. Install the Salesforce CLI
-2. Authenticate the Dev Hub from an `SFDX_AUTH_URL` secret
-3. Spin up a fresh scratch org
-4. Deploy the source
-5. Assign the permission set
-6. Run all local Apex tests with coverage
-7. Upload the results, and delete the scratch org even if the build failed
+1. Parse `sfdx-project.json`.
+2. Check that the Salesforce source directory and key portfolio components exist.
+3. Parse every metadata XML file to confirm it is well-formed.
 
-To run it on your own fork, add a repository secret named `SFDX_AUTH_URL`
-containing the output of `sf org display --target-org <your devhub> --verbose
---json | jq -r '.result.sfdxAuthUrl'`.
+These checks do **not** compile Apex, validate metadata against a Salesforce org,
+deploy components, or execute Apex tests. Before presenting or promoting a
+change, validate it in a scratch or Developer Edition org:
+
+```bash
+sf project deploy start --target-org <your-org-alias>
+sf apex run test --target-org <your-org-alias> --test-level RunLocalTests --code-coverage
+```
+
+The repository intentionally does not require or store Salesforce access
+tokens. Never commit an auth URL, access token, or credential file. If automated
+org validation is introduced later, use a dedicated least-privilege integration
+user and protected, short-lived credentials with a documented rotation process.
 
 ---
 

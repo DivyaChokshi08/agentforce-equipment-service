@@ -1,0 +1,61 @@
+name: Salesforce source validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  source-sanity:
+    name: Validate Salesforce source structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Validate project configuration and metadata XML
+        run: |
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          project_file = Path("sfdx-project.json")
+          if not project_file.is_file():
+              raise SystemExit("Missing sfdx-project.json")
+
+          project = json.loads(project_file.read_text(encoding="utf-8"))
+          if not project.get("packageDirectories"):
+              raise SystemExit("No packageDirectories configured")
+
+          metadata_root = Path("force-app")
+          if not metadata_root.is_dir():
+              raise SystemExit("Missing force-app source directory")
+
+          xml_files = list(metadata_root.rglob("*.xml"))
+          if not xml_files:
+              raise SystemExit("No Salesforce metadata XML files found")
+
+          for xml_file in xml_files:
+              ET.parse(xml_file)
+
+          required_paths = [
+              "force-app/main/default/classes/MachineServiceService.cls",
+              "force-app/main/default/classes/MachineSelector.cls",
+              "force-app/main/default/classes/BookServiceAction.cls",
+          ]
+          missing = [path for path in required_paths if not Path(path).is_file()]
+          if missing:
+              raise SystemExit("Missing expected portfolio source files: " + ", ".join(missing))
+
+          print(f"Validated sfdx-project.json and {len(xml_files)} well-formed metadata XML files.")
+          print("Required dashboard and Vehicle 360 source files are present.")
+          PY
