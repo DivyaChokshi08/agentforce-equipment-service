@@ -46,7 +46,7 @@ public with sharing class EquipmentDashboardController {
             row.customerName = machine.Customer__r == null ? null : machine.Customer__r.Name;
             row.hoursRun = machine.Hours_Run__c;
             row.lastServiceDate = machine.Last_Service_Date__c;
-            row.warrantyEndDate = machine.Warranty_End_Date__c;
+            row.warrantyEndDate = machine.Warranty_End_Date__c;\n            row.underWarranty = machine.Warranty_End_Date__c != null\n                && machine.Warranty_End_Date__c >= Date.today();
 
             MachineServiceService.MachineStatus status = statuses.get(machine.Serial_Number__c);
             if (status != null) {
