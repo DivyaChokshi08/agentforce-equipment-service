@@ -93,6 +93,9 @@ export default class EquipmentServiceDashboard extends LightningElement {
         this.isLoading = true;
         try {
             await refreshApex(this.wiredMachinesResult);
+            this.errorMessage = undefined;
+        } catch (error) {
+            this.errorMessage = this.reduceError(error);
         } finally {
             this.isLoading = false;
         }
