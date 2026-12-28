@@ -9,11 +9,12 @@ public with sharing class IntegrationGateway {
         if (String.isBlank(endpointPath) || !endpointPath.startsWith('/')
             || endpointPath.startsWith('//') || endpointPath.contains('..')
             || endpointPath.contains('://') || endpointPath.contains('?')
-            || endpointPath.contains('#') || endpointPath.contains(' ')
-            || endpointPath.contains('\\') || endpointPath.contains('\n')
-            || endpointPath.contains('\r') || endpointPath.contains('\t')) {
+            || endpointPath.contains('#') || endpointPath.contains('%')
+            || endpointPath.contains(' ') || endpointPath.contains('\\')
+            || endpointPath.contains('\n') || endpointPath.contains('\r')
+            || endpointPath.contains('\t')) {
             throw new IntegrationException(
-                'Provide a safe relative endpoint path beginning with one /. Query strings and fragments are not supported.'
+                'Provide a safe relative endpoint path beginning with one /. Encoded paths, query strings and fragments are not supported.'
             );
         }
 
