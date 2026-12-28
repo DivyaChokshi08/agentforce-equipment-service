@@ -13,6 +13,13 @@ public with sharing class OutboundIntegrationJob implements Queueable, Database.
         this.correlationId = correlationId;
     }
 
+    @TestVisible
+    private static Boolean shouldQueueRetry(Integer currentAttemptNumber, Boolean retryableFailure) {
+        return retryableFailure == true
+            && currentAttemptNumber != null
+            && currentAttemptNumber + 1 < MAX_ATTEMPTS;
+    }
+
     public void execute(QueueableContext context) {
         HttpRequest httpRequest = new HttpRequest();
         httpRequest.setEndpoint('callout:Integration_API' + request.endpointPath);
@@ -47,7 +54,7 @@ public with sharing class OutboundIntegrationJob implements Queueable, Database.
             shouldRetry = true;
         }
 
-        if (shouldRetry && request.attemptNumber + 1 < MAX_ATTEMPTS) {
+        if (shouldQueueRetry(request.attemptNumber, shouldRetry)) {
             IntegrationRequest retryRequest = new IntegrationRequest(
                 request.endpointPath, request.httpMethod, request.payload
             );
