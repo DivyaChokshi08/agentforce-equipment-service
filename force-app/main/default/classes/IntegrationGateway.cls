@@ -11,8 +11,8 @@ public with sharing class IntegrationGateway {
             || endpointPath.contains('://') || endpointPath.contains('?')
             || endpointPath.contains('#') || endpointPath.contains('%')
             || endpointPath.contains(' ') || endpointPath.contains('\\')
-            || endpointPath.contains('\n') || endpointPath.contains('\r')
-            || endpointPath.contains('\t')) {
+            || endpointPath.contains(String.fromCharArray(new List<Integer>{10}))
+            || endpointPath.contains(String.fromCharArray(new List<Integer>{9}))
             throw new IntegrationException(
                 'Provide a safe relative endpoint path beginning with one /. Encoded paths, query strings and fragments are not supported.'
             );
